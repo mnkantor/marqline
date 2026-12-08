@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Иллюстрация, развилка и персонажи учебных курсов</title>
+<meta name="description" content="Два учебных примера: как показать причину поломки кабеля и как превратить правило разговора с клиентом в интерактивную схему.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>@import url('https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@700..900&family=Manrope:wght@400;600;700&display=swap');
+@scope (.lesson-fragment){
+
+.lk { --lk-line: #dfe4f0; --lk-muted: #5b6472; }
+
+
+.lk-route { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--lk-line); margin-bottom: 22px; }
+.lk-route-inner { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+.lk-route-inner::-webkit-scrollbar { display: none; }
+.lk-route a { flex: 0 0 auto; text-decoration: none; font-size: 0.78rem; font-weight: 700;
+  color: var(--lk-muted); background: var(--bg-card); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.lk-route a:hover { color: var(--blue); }
+
+h2[id], h3[id] { scroll-margin-top: 68px; }
+.lk-route a.active { background: var(--blue); color: #fff; }
+
+
+.lk-timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0; margin: 18px 0 24px; }
+.lk-tl-step { position: relative; padding: 26px 12px 14px; text-align: center; }
+.lk-tl-step::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 3px; background: var(--bg-card); }
+.lk-tl-step:first-child::before { left: 50%; border-radius: 3px 0 0 3px; }
+.lk-tl-step:last-child::before { right: 50%; border-radius: 0 3px 3px 0; }
+.lk-tl-step::after { content: ""; position: absolute; top: 5px; left: 50%; transform: translateX(-50%);
+  width: 13px; height: 13px; border-radius: 50%; background: var(--blue-dark); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue-dark); }
+.lk-tl-step.lk-tl-bad::after { background: var(--orange); box-shadow: 0 0 0 2px var(--orange); }
+.lk-tl-step b { display: block; font-family: 'Manrope', sans-serif; font-size: 0.8rem; color: var(--blue-dark); margin-bottom: 3px; }
+.lk-tl-step span { display: block; font-size: 0.84rem; color: var(--ink, #212020); line-height: 1.4; }
+
+
+.lk-figure { border: 1px solid var(--lk-line); border-radius: 16px; background: #fff; padding: 14px; margin: 16px 0 22px; }
+.lk-figure svg { display: block; width: 100%; height: auto; }
+
+.lk-hot { cursor: pointer; }
+
+.lk-hot circle.lk-dot { fill: #FFCDB8; stroke: #7c8ba3; stroke-width: 2;
+  transition: fill 0.12s ease, stroke 0.12s ease; }
+.lk-hot:hover circle.lk-dot { fill: #FFB08C; stroke: #5b6472; }
+.lk-hot text { fill: #284466; font-weight: 700; font-size: 13px; pointer-events: none; }
+.lk-hint { font-style: italic; color: var(--ink, #212020); font-size: 0.85rem; text-align: center; margin: 6px 0 0; }
+.lk-figure-out { margin-top: 12px; border-top: 1px solid var(--lk-line); padding-top: 12px; font-size: 0.92rem; min-height: 62px; }
+
+
+
+@media (min-width: 1080px) {
+  .lk-figure--side { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+    column-gap: 18px; align-items: start;
+    width: min(1060px, calc(100vw - 40px));
+    margin-left: calc(50% - min(1060px, calc(100vw - 40px)) / 2); }
+  .lk-figure--side svg,
+  .lk-figure--side > img { grid-column: 1; grid-row: 1; }
+  .lk-figure--side .lk-hint { grid-column: 1; grid-row: 2; margin: 8px 0 0; }
+  .lk-figure--side .lk-credit { grid-column: 1; grid-row: 3; }
+  
+  .lk-figure--side.lk-figure--pic-sm { grid-template-columns: minmax(0, 0.8fr) minmax(250px, 1.3fr); }
+  .lk-figure--side .lk-figure-out { grid-column: 2; grid-row: 1 / span 3;
+    margin-top: 0; padding: 0 0 0 18px; border-top: 0; border-left: 1px solid var(--lk-line);
+    align-self: stretch; }
+  
+  
+  .lk-figure--side.lk-figure--narrow { width: auto; margin-left: 0;
+    grid-template-columns: minmax(0, max-content) minmax(200px, 1fr); }
+}
+
+
+.lk-credit { font-size: 0.68rem; color: #5b6472; font-style: italic; margin: 6px 0 0; line-height: 1.35; }
+.lk-figure-out b { color: var(--blue-dark); display: block; margin-bottom: 4px; }
+.lk-figure-out b.lk-lbl, .lk-card b.lk-lbl { color: var(--blue-dark); display: inline; margin: 0; }
+
+
+.lk-term { position: relative; display: inline; font: inherit; color: var(--blue);
+  background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+  border-bottom: 2px dotted var(--orange); }
+.lk-term:hover { color: var(--orange); }
+.lk-term.open { color: var(--orange); }
+.lk-term::after { content: "?"; font-size: 0.62em; font-weight: 700; vertical-align: super;
+  margin-left: 2px; color: var(--orange); }
+.lk-term-pop { position: absolute; top: calc(100% + 10px); left: 0; z-index: 40;
+  width: min(340px, 78vw); background: #fff; border: 1px solid var(--lk-line);
+  border-left: 4px solid var(--orange); border-radius: 16px; padding: 12px 15px;
+  box-shadow: 0 10px 28px rgba(40, 68, 102, 0.16); font-size: 0.9rem; line-height: 1.55;
+  color: var(--ink); font-weight: 400; text-align: left; cursor: auto; white-space: normal; }
+.lk-term-pop b { display: block; color: var(--blue-dark); margin-bottom: 4px;
+  font-family: 'Manrope', sans-serif; }
+.lk-term-pop--right { left: auto; right: 0; }
+.lk-term-pop--left { left: 0; right: auto; }
+
+
+.lk-term-cloud { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px;
+  margin: 0 0 22px; padding: 12px 16px; background: var(--bg-card);
+  border: 1px solid var(--lk-line); border-left: 4px solid var(--blue);
+  border-radius: 16px; font-size: 0.94rem; }
+.lk-term-cloud-cap { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ink, #212020); }
+.lk-term-cloud .lk-term { font-weight: 700; }
+
+
+
+.lk-figure-cols { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px;
+  border-top: 1px solid var(--lk-line); padding-top: 14px; }
+.lk-figure-cols > div { font-size: 0.92rem; line-height: 1.55; }
+.lk-figure-cols b { color: var(--blue-dark); }
+@media (min-width: 720px) { .lk-figure-cols { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+
+
+.lk-figure--flow { display: block; }
+.lk-figure--flow::after { content: ""; display: block; clear: both; }
+.lk-figure--flow > svg { float: left; width: 44%; margin: 0 18px 10px 0; }
+.lk-figure--flow > .lk-figure-out { margin-top: 0; border-top: none; padding-top: 0;
+  min-height: 0; }
+@media (max-width: 719px) {
+  .lk-figure--flow > svg { float: none; width: 100%; margin: 0 0 12px; }
+}
+
+
+.lk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px; margin: 16px 0 22px; }
+.lk-card { background: var(--bg-card-alt); border-radius: 16px; padding: 14px 16px; }
+.lk-card > b { display: block; color: var(--blue-dark); margin-bottom: 6px; }
+.lk-card p { margin: 0 0 9px; font-size: 0.92rem; line-height: 1.55; }
+.lk-card .lk-card-ask { margin: 0; font-size: 0.9rem;
+  border-top: 1px solid #cfe0f5; padding-top: 9px; }
+.lk-card .lk-card-ask b { color: var(--blue-dark); }
+
+
+.lk-card-ic { width: 44px; height: 44px; display: block; margin-bottom: 8px; }
+
+
+.lk-cards--3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+.lk-card--reflex > b { color: #8a94a6; font-weight: 600; }
+.lk-card--reflex p { margin: 0; color: var(--blue-dark); font-weight: 700; font-size: 0.95rem; }
+
+.lk-card p.lk-card-sub { color: #8a94a6; font-size: 0.86rem; margin: -2px 0 10px; }
+
+
+.lk-note { font-style: italic; color: var(--lk-muted); font-size: 0.85rem;
+  line-height: 1.55; margin: -6px 0 16px; }
+
+
+.lk-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px; margin: 18px 0 22px; }
+.lk-fig { background: var(--bg-card-alt); border-radius: 16px; padding: 16px 18px; }
+.lk-fig > b { display: block; font-family: 'Roboto Flex', sans-serif; font-weight: 800;
+  font-size: 2rem; line-height: 1.1; color: var(--orange);
+  
+  letter-spacing: 0.06em; }
+
+.lk-fig--ic > svg { display: block; width: 42px; height: 42px; margin: 0 0 6px; }
+.lk-fig-what { display: block; color: var(--blue-dark); font-weight: 700; font-size: 0.95rem;
+  margin: 2px 0 6px; }
+.lk-fig-note { display: block; font-size: 0.87rem; color: #5b6472; line-height: 1.5; }
+
+
+.lk-task { margin: 28px 0; padding: 16px 18px 18px; border-radius: 16px;
+  background: #F2F7FF; border: 1px solid #D5E2F4; border-left: 5px solid var(--orange); }
+.lk-task::before { content: attr(data-mode); display: inline-block; margin-bottom: 10px;
+  font-family: 'Roboto Flex', sans-serif; font-weight: 800; font-size: 0.68rem;
+  letter-spacing: 0.09em; text-transform: uppercase; color: #fff; background: var(--orange);
+  padding: 4px 11px; border-radius: 999px; }
+.lk-task > h3 { margin: 0 0 6px; }
+.lk-task > p { margin-top: 0; }
+.lk-task > p:last-child { margin-bottom: 0; }
+.lk-task .lk-drill, .lk-task .lk-tool { background: #fff; margin: 12px 0 0; }
+.lk-task .lk-tool { border-left: 1px solid var(--lk-line); }
+@media (max-width: 560px) { .lk-task { padding: 14px 14px 16px; border-radius: 16px; } }
+
+
+.lk-task--tool { background: #fff; border: 2px solid var(--orange); }
+.lk-task--tool .lk-tool, .lk-task--tool .lk-drill { background: #fff; border-left-width: 1px; }
+
+
+.lk-steps { margin: 18px 0 24px; }
+.lk-step { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 16px;
+  padding: 0 0 20px; position: relative; }
+.lk-step:not(:last-child)::before { content: ""; position: absolute; left: 18px; top: 43px;
+  bottom: 0; width: 2px; background: var(--lk-line); }
+
+.lk-step:last-child::before { content: ""; position: absolute; left: 18px; top: 43px;
+  height: 20px; width: 2px; background: var(--lk-line); }
+.lk-step:last-child::after { content: ""; position: absolute; left: 13px; top: 63px;
+  width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 9px solid var(--lk-line); }
+.lk-step-n { width: 38px; height: 38px; border-radius: 50%; background: var(--blue-dark);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-family: 'Roboto Flex', sans-serif; font-weight: 800; }
+.lk-step-body > b { display: block; color: var(--blue-dark); font-size: 1.02rem; margin: 7px 0 5px; }
+.lk-step-body p { margin: 0; font-size: 0.95rem; line-height: 1.6; }
+
+
+.lk-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px; margin: 2px 0 14px; }
+.lk-pair figure { margin: 0; min-width: 0; }
+.lk-pair svg, .lk-pair img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4;
+  object-fit: contain; background: #EDF6FF; border-radius: 16px; }
+
+.lk-pair--wide { grid-template-columns: 1fr; }
+.lk-pair--wide img { aspect-ratio: auto; }
+
+.lk-pair--one { grid-template-columns: minmax(0, 500px); justify-content: center; }
+.lk-pair--one img { aspect-ratio: auto; }
+.lk-pair--one figcaption { text-align: center; }
+.lk-pair figcaption { margin-top: 7px; font-size: 0.76rem; line-height: 1.45;
+  color: #9aa6bb; font-style: italic; }
+
+
+.lk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.lk-chip { background: var(--bg-card); border: 1px solid var(--lk-line); border-radius: 999px;
+  padding: 8px 15px; font-size: 0.88rem; font-weight: 700; color: var(--blue-dark); cursor: pointer; font-family: inherit; }
+.lk-chip:hover { border-color: var(--blue); }
+.lk-chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.lk-chip-out { border: 1px solid var(--lk-line); border-left: 4px solid var(--orange); border-radius: 16px;
+  padding: 12px 16px; font-size: 0.92rem; min-height: 46px; }
+
+
+.lk-key { border-left: 4px solid var(--orange); padding: 4px 0 4px 14px; margin: 14px 0; font-weight: 700; }
+
+
+.lk-letters { display: flex; gap: 4px; margin: 36px 0 8px; }
+.lk-letters span { font-size: 0.78rem; font-weight: 700; color: var(--blue-dark); background: var(--bg-card-alt);
+  border-radius: 999px; min-width: 28px; text-align: center; padding: 3px 8px; }
+.lk-letters span.on { color: #fff; background: var(--orange); }
+.lk .lk-letters + h2 { margin-top: 0; }
+
+
+.lk-figure > svg.lk-tiles-phone { display: none; }
+@media (max-width: 560px) {
+  .lk-figure > svg.lk-tiles-wide { display: none; }
+  .lk-figure > svg.lk-tiles-phone { display: block; width: 100%; max-width: 322px; margin: 0 auto; }
+}
+
+
+.lk-tabs { margin: 16px 0 24px; }
+.lk-tabbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.lk-tab { background: var(--bg-card); border: none; border-radius: 999px; padding: 9px 17px;
+  font-size: 0.88rem; font-weight: 700; color: var(--blue-dark); cursor: pointer; font-family: inherit; }
+.lk-tab.active { background: var(--blue-dark); color: #fff; }
+.lk-panel { display: none; }
+.lk-panel.active { display: block; }
+
+
+.lk-drill { border: 1px solid var(--lk-line); border-radius: 16px; background: var(--bg-card-alt); padding: 16px 18px; margin: 16px 0; }
+.lk-drill-kicker { font-family: 'Roboto Flex', sans-serif; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.06em; font-size: 0.7rem; color: var(--orange); margin-bottom: 8px; }
+
+.lk-drill-status { font-size: 0.82rem; color: var(--ink, #212020); margin-bottom: 10px; }
+.lk-drill-status.done { color: #3EA76A; font-weight: 700; }
+
+.lk-drill-q { font-weight: 400; font-size: 0.92rem; color: #000; margin-bottom: 12px; }
+.lk-opt { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--lk-line);
+  border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; font-size: 0.92rem; cursor: pointer; font-family: inherit; }
+.lk-opt:hover { border-color: var(--blue); }
+.lk-opt.correct { border-color: #2e9e5b; background: #f1faf4; }
+.lk-opt.wrong { border-color: #d8543f; background: #fdf3f1; }
+.lk-drill-fb { display: none; margin-top: 10px; font-size: 0.9rem; border-top: 1px solid var(--lk-line); padding-top: 10px; }
+.lk-drill-fb.show { display: block; }
+.lk-drill-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 10px; }
+.lk-drill-count { font-size: 0.82rem; color: var(--ink, #212020); }
+.lk-next { background: var(--orange); color: #fff; border: none; border-radius: 8px; padding: 9px 20px;
+  font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+.lk-next[disabled] { opacity: 0.35; cursor: default; }
+
+
+.lk-acc { border: 1px solid var(--lk-line); border-radius: 16px; overflow: hidden; margin: 14px 0 22px; }
+.lk-acc-item + .lk-acc-item { border-top: 1px solid var(--lk-line); }
+.lk-acc-head { width: 100%; text-align: left; background: #fff; border: none; padding: 13px 16px;
+  font-size: 0.92rem; font-weight: 700; color: var(--blue-dark); cursor: pointer; font-family: inherit;
+  display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.lk-acc-head:hover { background: var(--bg-card-alt); }
+
+.lk-acc-title { display: flex; align-items: center; gap: 10px; }
+.lk-acc-title > svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+.lk-acc-head::after { content: "▾"; color: var(--lk-muted); flex-shrink: 0; }
+.lk-acc-item.open .lk-acc-head::after { content: "▴"; }
+.lk-acc-body { display: none; padding: 0 16px 14px; font-size: 0.9rem; color: #444; }
+.lk-acc-item.open .lk-acc-body { display: block; }
+
+
+.lk-tool { border: 1px solid var(--lk-line); border-left: 4px solid var(--blue); border-radius: 16px;
+  background: #fff; padding: 16px 18px; margin: 16px 0 24px; }
+.lk-tool h4 { font-family: 'Manrope', sans-serif; font-size: 0.95rem; margin: 0 0 4px; color: var(--blue-dark); }
+.lk-tool p.lk-tool-sub { margin: 0 0 12px; font-size: 0.86rem; color: var(--ink, #212020); }
+.lk-field { margin-bottom: 10px; }
+.lk-field label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--blue-dark); margin-bottom: 4px; }
+.lk-field input, .lk-field select, .lk-field textarea { width: 100%; border: 1px solid var(--lk-line);
+  border-radius: 8px; padding: 9px 12px; font-size: 0.92rem; font-family: inherit; color: var(--ink); background: #fff; }
+.lk-field input:focus, .lk-field select:focus, .lk-field textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.lk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lk-out { margin-top: 12px; border-top: 1px solid var(--lk-line); padding-top: 12px; font-size: 0.92rem; }
+.lk-out b { color: var(--blue-dark); }
+.lk-out b.lk-lead { display: block; margin-bottom: 4px; font-size: 1.02rem; }
+.lk-out .lk-num { font-family: 'Roboto Flex', sans-serif; font-weight: 900; font-size: 1.25rem; color: var(--blue); }
+.lk-btn { background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 10px 20px;
+  font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; margin-top: 10px; }
+.lk-btn.lk-btn-ghost { background: var(--bg-card); color: var(--blue-dark); }
+
+
+.lk-badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
+.lk-badge { border: 1px solid var(--lk-line); border-radius: 16px; padding: 10px 14px; background: #fff; flex: 1 1 150px; }
+.lk-badge b { display: block; font-family: 'Manrope', sans-serif; font-weight: 900; color: var(--blue); font-size: 1.05rem; }
+.lk-badge span { display: block; font-size: 0.82rem; color: var(--ink, #212020); line-height: 1.4; margin-top: 2px; }
+
+
+.lk-files { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 22px; }
+.lk-file { display: flex; align-items: center; gap: 12px; border: 1px solid var(--lk-line); border-radius: 16px;
+  padding: 12px 15px; text-decoration: none; color: var(--ink); background: #fff; }
+.lk-file:hover { border-color: var(--blue); }
+.lk-file-ic { flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; background: var(--bg-card);
+  display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 800;
+  font-family: 'Roboto Flex', sans-serif; color: var(--blue-dark); }
+.lk-file b { display: block; font-size: 0.9rem; color: var(--blue-dark); }
+.lk-file span { display: block; font-size: 0.8rem; color: var(--ink, #212020); }
+
+.lk-linarik { display: flex; align-items: center; gap: 18px; margin: 14px 0 22px; padding: 16px 20px;
+  background: #FFF4EE; border: 1px solid #FFC9B3; border-radius: 16px; }
+.lk-linarik img { flex-shrink: 0; width: 150px; height: auto; display: block; }
+.lk-linarik-k { display: block; font-family: 'Roboto Flex', 'Manrope', sans-serif; font-weight: 800; font-size: 0.74rem;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+.lk-linarik p { margin: 0; color: var(--ink, #212020); line-height: 1.6; }
+.lk-linarik--bye { background: none; border: 0; border-top: 2px dashed var(--lk-line); border-radius: 0; padding: 22px 0 0; margin-top: 26px; }
+.lk-linarik--bye p b { display: block; color: var(--blue-dark); }
+@media (max-width: 560px) {
+  .lk-linarik { gap: 12px; padding: 12px 14px; }
+  .lk-linarik img { width: 96px; }
+  .lk-linarik--bye { padding: 18px 0 0; }
+}
+
+
+.lk-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 14px; }
+.lk-scroll table { margin-bottom: 0; min-width: 440px; }
+
+@media (max-width: 480px) {
+  .lk-row { grid-template-columns: 1fr; }
+  .lk-timeline { grid-template-columns: 1fr; }
+  .lk-tl-step { text-align: left; padding: 8px 0 8px 36px; }
+  .lk-tl-step::before { top: 0; bottom: 0; left: 6px; right: auto; width: 3px; height: auto; }
+  
+  .lk-tl-step:first-child::before { top: 12px; left: 6px; right: auto; border-radius: 3px 3px 0 0; }
+  .lk-tl-step:last-child::before { bottom: auto; height: 12px; left: 6px; right: auto; border-radius: 0 0 3px 3px; }
+  .lk-tl-step::after { top: 12px; left: 7px; transform: none; }
+  .lk-badge { flex-basis: 100%; }
+  
+  .lk-route-inner { padding-left: 40px; }
+}
+
+
+.lk-calcline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  padding: 7px 0; border-bottom: 1px dashed var(--lk-line); }
+.lk-calcline:last-of-type { border-bottom: none; }
+.lk-calcline b { flex: 1 1 180px; font-size: 0.86rem; }
+.lk-calcval { font-family: 'Roboto Flex', sans-serif; font-weight: 900; color: var(--blue); font-size: 1rem; }
+.lk-calcnote { flex: 1 1 100%; font-size: 0.8rem; color: var(--ink, #212020); line-height: 1.45; }
+.lk-calcres { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--lk-line); font-weight: 700; }
+.lk-calcres .lk-num { white-space: nowrap; }
+.lk-calcfoot { margin: 10px 0 0; font-size: 0.8rem; color: var(--ink, #212020); line-height: 1.5; }
+.lk-code { font-family: 'Roboto Flex', sans-serif; font-weight: 900; font-size: 1.15rem; color: var(--blue);
+  background: var(--bg-card); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+  word-break: break-word; letter-spacing: 0.02em; }
+
+
+.lk-icons { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px; margin: 18px 0 24px; }
+.lk-icon { background: var(--bg-card-alt); border-radius: 16px; padding: 16px 18px; }
+.lk-icon > svg { width: 48px; height: 48px; display: block; margin-bottom: 8px; }
+.lk-icon > b { display: block; color: var(--blue-dark); font-size: 1rem; }
+
+.lk-icon { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+.lk-icon > svg, .lk-icon > img { grid-row: 1; }
+.lk-icon > b { grid-row: 2; align-self: start; }
+.lk-icon > .lk-icon-what { grid-row: 3; align-self: start; }
+.lk-icon > .lk-icon-why { grid-row: 4; align-self: start; }
+
+.lk-icon--lead { grid-column: 1 / -1; }
+.lk-icon-what { display: block; font-size: 0.9rem; margin: 3px 0 6px; }
+.lk-icon-why { display: block; font-size: 0.85rem; color: var(--ink, #212020); line-height: 1.5; }
+
+
+.lk .flag { background: #fff; border: 1px solid var(--lk-line); border-left: 4px solid var(--orange);
+  border-radius: 16px; padding: 12px 16px; margin-bottom: 10px; font-size: 0.92rem; }
+.lk .gost { font-size: 0.86rem; color: var(--lk-muted); font-style: italic; }
+.lk .lead { color: var(--lk-muted); font-size: 0.95rem; margin: 0 0 28px; font-weight: 600; }
+.lk .eyebrow { display: inline-block; font-family: 'Roboto Flex', sans-serif; font-weight: 800;
+  font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue);
+  background: #fff; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+.lk .outcome-list { list-style: none; padding: 0; margin: 0; }
+.lk .outcome-list li { padding-left: 22px; position: relative; margin-bottom: 10px; }
+.lk .outcome-list li::before { content: '✓'; position: absolute; left: 0; color: var(--orange);
+  font-weight: 800; }
+
+.lk .scene-note { font-style: italic; color: var(--lk-muted); font-size: 0.85rem;
+  margin: 0 0 4px; text-align: center; }
+
+
+.lk-video { margin: 18px 0 24px; }
+.lk-video video { width: 100%; display: block; border-radius: 16px; background: #000;
+  border: 1px solid var(--lk-line); }
+.lk-video-cap { font-style: italic; color: var(--lk-muted); font-size: 0.85rem;
+  margin: 8px 0 0; line-height: 1.5; }
+.lk-video-cap b { font-style: normal; color: var(--blue-dark); }
+
+
+.lk-figure-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lk-figure-scroll > svg { display: block; width: 100%; height: auto; }
+
+
+.lk-figure-scroll .lk-hot circle.lk-dot { r: 17px; }
+.lk-figure-scroll .lk-hot text { font-size: 18px; dominant-baseline: central; transform: translateY(-5px); transform-box: fill-box; }
+
+
+.lk-icons, .lk-cards, .lk-figures, .lk-badges, .type-grid, .param-grid, .persona-grid, .cards2, .ii-cards3, .ii-roles, .ii-team { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.lk-icons:has(> :nth-child(4):last-child), .lk-cards:has(> :nth-child(4):last-child), .lk-figures:has(> :nth-child(4):last-child), .lk-badges:has(> :nth-child(4):last-child), .type-grid:has(> :nth-child(4):last-child), .param-grid:has(> :nth-child(4):last-child), .persona-grid:has(> :nth-child(4):last-child), .cards2:has(> :nth-child(4):last-child), .ii-cards3:has(> :nth-child(4):last-child), .ii-roles:has(> :nth-child(4):last-child), .ii-team:has(> :nth-child(4):last-child), .lk-icons:has(> :nth-child(2):last-child), .lk-cards:has(> :nth-child(2):last-child), .lk-figures:has(> :nth-child(2):last-child), .lk-badges:has(> :nth-child(2):last-child), .type-grid:has(> :nth-child(2):last-child), .param-grid:has(> :nth-child(2):last-child), .persona-grid:has(> :nth-child(2):last-child), .cards2:has(> :nth-child(2):last-child), .ii-cards3:has(> :nth-child(2):last-child), .ii-roles:has(> :nth-child(2):last-child), .ii-team:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.lk-icons:has(> :only-child), .lk-cards:has(> :only-child), .lk-figures:has(> :only-child), .lk-badges:has(> :only-child), .type-grid:has(> :only-child), .param-grid:has(> :only-child), .persona-grid:has(> :only-child), .cards2:has(> :only-child), .ii-cards3:has(> :only-child), .ii-roles:has(> :only-child), .ii-team:has(> :only-child) { grid-template-columns: minmax(0, 1fr) !important; }
+@media (max-width: 640px) {
+  .lk-icons, .lk-cards, .lk-figures, .lk-badges, .type-grid, .param-grid, .persona-grid, .cards2, .ii-cards3, .ii-roles, .ii-team { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .lk-icons:has(> :only-child), .lk-cards:has(> :only-child), .lk-figures:has(> :only-child), .lk-badges:has(> :only-child), .type-grid:has(> :only-child), .param-grid:has(> :only-child), .persona-grid:has(> :only-child), .cards2:has(> :only-child), .ii-cards3:has(> :only-child), .ii-roles:has(> :only-child), .ii-team:has(> :only-child) { grid-template-columns: minmax(0, 1fr) !important; }
+  .lk-icons > *, .lk-cards > *, .lk-figures > *, .lk-badges > *, .type-grid > *, .param-grid > *, .persona-grid > *, .cards2 > *, .ii-cards3 > *, .ii-roles > *, .ii-team > * { min-width: 0 !important; padding: 12px !important; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .lk-icons > :last-child:nth-child(odd), .lk-cards > :last-child:nth-child(odd), .lk-figures > :last-child:nth-child(odd), .lk-badges > :last-child:nth-child(odd), .type-grid > :last-child:nth-child(odd), .param-grid > :last-child:nth-child(odd), .persona-grid > :last-child:nth-child(odd), .cards2 > :last-child:nth-child(odd), .ii-cards3 > :last-child:nth-child(odd), .ii-roles > :last-child:nth-child(odd), .ii-team > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  
+  .lk-long, .lk-long:is(.lk-icons, .lk-cards, .lk-figures, .lk-badges, .type-grid, .param-grid, .persona-grid, .cards2, .ii-cards3, .ii-roles, .ii-team):has(> :nth-child(n)) { grid-template-columns: minmax(0, 1fr) !important; }
+  
+  .lk-icons:has(> .lk-icon--lead:first-child) > :last-child:nth-child(odd):not(:first-child) { grid-column: auto; }
+  .lk-icons:has(> .lk-icon--lead:first-child) > :last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+
+.lk-scroll-hint { font-size: 0.78rem; font-style: italic; color: #5b6472; margin: 6px 0 10px; }
+
+
+.flag a { color: var(--blue); }
+.lk-fig-note, .lk-fig-what { color: var(--ink, #212020); }
+.qa-a ul { list-style: none !important; padding-left: 0 !important; }
+.qa-a li { position: relative; padding-left: 18px; }
+.qa-a li::before { content: '›'; position: absolute; left: 2px; color: var(--orange); font-weight: 800; }
+
+    .lesson--ect1 { --blue: #2F57E1; --blue-dark: #284466; --orange: #FF632F; --ink: #212020; --bg-card: #EDF0F8; --bg-card-alt: #EDF6FF; --metal: #7c8ba3; --skin: #F0C29B; --skin-shade: #DFA679; --grey-hair: #C7CCD6;
+      max-width: 720px; margin: 0 auto; font-family: 'Manrope', -apple-system, "Segoe UI", Arial, sans-serif; font-size: 16px; line-height: 1.65; color: var(--ink); padding: 0 16px; box-sizing: border-box; }
+    .lesson--ect1 * { box-sizing: border-box; }
+    .lesson--ect1 h1, .lesson--ect1 h2 { font-family: 'Roboto Flex', 'Manrope', sans-serif; font-weight: 800; color: var(--blue-dark); text-transform: uppercase; }
+    .lesson--ect1 h1 { font-size: 1.6rem; margin: 0 0 6px; text-wrap: balance; }
+    .lesson--ect1 h2 { font-size: 1.2rem; margin: 40px 0 14px; }
+    .lesson--ect1 h3 { font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--blue-dark); font-size: 0.95rem; margin: 22px 0 10px; }
+    .lesson--ect1 p { margin: 0 0 16px; }
+    .lesson--ect1 table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 0.82rem; }
+    .lesson--ect1 th { text-align: left; font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--blue-dark); padding: 8px 10px; border-bottom: 2px solid var(--blue); white-space: nowrap; }
+    .lesson--ect1 .lk-card-ic { width: 60px; height: 60px; }
+    .lesson--ect1 td { padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+    .lesson--ect1 .comic-scene { display: flex; flex-direction: column; gap: 14px; margin: 8px 0 28px; }
+    .lesson--ect1 .comic-panel { display: flex; gap: 14px; align-items: flex-start; }
+    .lesson--ect1 .comic-panel--reply { flex-direction: row-reverse; }
+    .lesson--ect1 .comic-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--bg-card-alt); flex-shrink: 0; overflow: hidden; }
+    .lesson--ect1 .comic-avatar svg { width: 100%; height: 100%; }
+    .lesson--ect1 .comic-text { flex: 1; }
+    .lesson--ect1 .comic-panel--reply .comic-text { text-align: right; }
+    .lesson--ect1 .comic-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 0.78rem; color: var(--blue-dark); margin-bottom: 4px; }
+    .lesson--ect1 .comic-bubble { display: inline-block; background: var(--bg-card-alt); border-radius: 16px; padding: 12px 16px; font-size: 0.95rem; text-align: left; }
+    .lesson--ect1 .comic-panel--reply .comic-bubble { background: #fff; border: 1px solid #dfe4f0; }
+    @media (max-width: 480px) {
+      .lesson--ect1 { font-size: 15px; padding: 0 12px; }
+      .lesson--ect1 h1 { font-size: 1.35rem; }
+      .lesson--ect1 table { font-size: 0.74rem; }
+    }
+    .lesson--spin {
+      --blue: #2F57E1; --blue-dark: #284466; --orange: #FF632F; --ink: #212020;
+      --bg-card: #EDF0F8; --bg-card-alt: #EDF6FF; --skin: #F0C29B; --skin-shade: #DFA679; --grey-hair: #C7CCD6;
+      max-width: 720px; margin: 0 auto; font-family: 'Manrope', -apple-system, "Segoe UI", Arial, sans-serif;
+      font-size: 16px; line-height: 1.65; color: var(--ink); padding: 0 16px; box-sizing: border-box;
+    }
+    .lesson--spin * { box-sizing: border-box; }
+    .lesson--spin button { -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .lesson--spin h1, .lesson--spin h2 { font-family: 'Roboto Flex', 'Manrope', sans-serif; font-weight: 800; color: var(--blue-dark); text-transform: uppercase; }
+    .lesson--spin h1 { font-size: 1.6rem; margin: 0 0 6px; text-wrap: balance; }
+    .lesson--spin .lead { color: #5b6472; font-size: 0.95rem; margin: 0 0 24px; font-weight: 600; text-transform: none; }
+    .lesson--spin h2 { font-size: 1.2rem; margin: 36px 0 14px; }
+    .lesson--spin h3 { font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--blue-dark); font-size: 0.95rem; margin: 22px 0 10px; }
+    .lesson--spin p { margin: 0 0 16px; }
+    .lesson--spin .caption { color: #5b6472; font-size: 0.82rem; font-style: italic; }
+
+    .lesson--spin .lesson-intro { background: var(--bg-card); border-radius: 16px; padding: 16px 20px; margin: 0 0 24px; }
+    .lesson--spin .lesson-intro .eyebrow { display: block; font-family: 'Roboto Flex', sans-serif; font-weight: 800; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+    .lesson--spin .lesson-intro p { margin: 0; }
+
+    .lesson--spin .comic-scene { display: flex; flex-direction: column; gap: 14px; margin: 8px 0 28px; }
+    .lesson--spin .comic-panel { display: flex; gap: 14px; align-items: flex-start; }
+    .lesson--spin .comic-panel--reply { flex-direction: row-reverse; }
+    .lesson--spin .comic-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--bg-card-alt); flex-shrink: 0; }
+    .lesson--spin .comic-text { flex: 1; }
+    .lesson--spin .comic-panel--reply .comic-text { text-align: right; }
+    .lesson--spin .comic-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 0.78rem; color: var(--blue-dark); margin-bottom: 4px; }
+    .lesson--spin .comic-bubble { display: inline-block; background: var(--bg-card-alt); border-radius: 16px; padding: 12px 16px; font-size: 0.95rem; text-align: left; }
+    .lesson--spin .comic-panel--reply .comic-bubble { background: var(--bg-card); }
+
+    
+    .lesson--spin .script { border-left: 4px solid var(--orange); background: #fff; border-radius: 0 16px 16px 0; padding: 12px 16px; margin: 12px 0 18px; }
+    .lesson--spin .script-k { display: block; font-family: 'Roboto Flex', sans-serif; font-weight: 800; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+    .lesson--spin .script q { quotes: "«" "»"; font-weight: 600; }
+    .lesson--spin .script p { margin: 0 0 8px; }
+    .lesson--spin .script p:last-child { margin-bottom: 0; }
+    .lesson--spin .script .why { font-size: 0.86rem; color: #5b6472; font-style: italic; }
+    .lesson--spin .script .branch { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #dfe4f0; font-size: 0.92rem; }
+    .lesson--spin .script .branch b { color: var(--blue-dark); }
+
+    .lesson--spin .cards2 { display: flex; gap: 10px; margin: 8px 0 24px; flex-wrap: wrap; }
+    .lesson--spin .cards2-item { flex: 1; min-width: 200px; background: var(--bg-card); border-radius: 16px; padding: 16px; }
+    .lesson--spin .cards2-title { font-family: 'Roboto Flex', sans-serif; font-weight: 800; font-size: 0.85rem; color: var(--blue-dark); margin-bottom: 8px; text-transform: uppercase; }
+    .lesson--spin .cards2-item ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+    .lesson--spin .cards2-item li { margin-bottom: 6px; }
+
+    .lesson--spin .outcome-list { list-style: none; padding: 0; margin: 0; }
+    .lesson--spin .outcome-list li { padding-left: 28px; position: relative; margin-bottom: 10px; }
+    .lesson--spin .outcome-list li::before { content: ""; position: absolute; left: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--blue); }
+    .lesson--spin .section-divider { border: none; border-top: 1.5px solid #dfe4f0; margin: 32px 0 24px; }
+    .lesson--spin .lk-acc-body .script { margin: 8px 0 6px; }
+    
+    @media (max-width: 560px) {
+      .lesson--spin .lk-figure-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 14px; }
+      .lesson--spin .lk-figure-scroll svg { min-width: 560px; }
+    }
+    .lesson--spin .lk-figure-out b:first-child { margin-bottom: 8px; }
+    .lesson--spin .lk-figure-out p { margin: 0 0 10px; }
+    .lesson--spin .lk-figure-out p:last-child { margin-bottom: 0; }
+    .lesson--spin .lk-figure-out .script { margin: 12px 0 0; }
+
+    @media (max-width: 480px) {
+      .lesson--spin { font-size: 15px; padding: 0 12px; }
+      .lesson--spin h1 { font-size: 1.35rem; }
+      .lesson--spin .comic-avatar { width: 46px; height: 46px; }
+      .lesson--spin .comic-bubble { font-size: 0.9rem; padding: 10px 14px; }
+    }
+    .lesson--spin .lesson-intro p + p { margin-top: 10px; }
+  .lesson--spin .cards2-item p { margin: 0; }
+  .lesson--spin .lk-drill-q { font-weight: 400; font-size: 0.92rem; color: #000; margin-bottom: 12px; }}</style>
+<style>
+@font-face{font-family:Golos;src:url(golos-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Golos;src:url(golos-700.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#1e2a36;background:#fff;font:17px/1.55 Golos,Arial,sans-serif}
+main{max-width:944px;margin:auto;padding-inline:24px}
+.opening{max-width:76ch;padding-top:24px}
+a{color:#1f6a9e;text-underline-offset:3px}
+section{padding:32px 0 48px;scroll-margin-top:12px}
+section+section{border-top:1px solid #c2d0dd}
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1,h2{color:#0e3b5c;font-size:28px;line-height:1.2;text-wrap:balance}
+h3,.char-name{font-size:18px;color:#0e3b5c;line-height:1.3}
+.course{margin:8px 0 16px;color:#415767}
+.intro{max-width:76ch;margin-bottom:24px}
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.char-card{border:1px solid #d9e3ec;border-radius:16px;padding:24px}
+:focus-visible{outline:2px solid #1f6a9e;outline-offset:3px}
+.char-card{display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto 1fr;gap:0 16px;align-content:start}
+.char-avatar{grid-row:1/3;width:76px;height:76px}
+.char-avatar svg{display:block;width:100%;height:100%}
+.char-name{font-weight:700;align-self:end}
+.char-role{align-self:start;color:#415767}
+.char-desc{grid-column:1/-1;margin-top:16px}
+.people{margin-top:24px}
+#characters>p{margin-top:16px;max-width:76ch}
+.lesson-fragment{margin-inline:-24px}
+#spin .lk-hot.active[data-title="Задача ясна"] .lk-box{stroke:#2f57e1!important}
+#spin .lk-hot.active[data-title="Предлагаешь"] .lk-box{stroke:url(#spin-merge)!important}
+@media(max-width:720px){
+  .people{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+  main{padding-inline:16px}
+  section{padding:24px 0 32px}
+  h1,h2{font-size:23px}
+  .lesson-fragment{margin-inline:-16px}
+  .char-card{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="opening">На этой странице — примеры из корпоративного обучения. В первом техническое описание стало иллюстрацией, во втором два варианта разговора с клиентом показаны на интерактивной схеме. В конце — персонажи, с которыми сотрудники встречаются в уроках.</p>
+<section id="cable">
+  <h1>Почему кабель перетирается на углу?</h1>
+  <p class="course">Курс «Энергоцепи — теория» · Урок 1 «Что это и как устроено». Курс входит в базу знаний по продуктам компании.</p>
+  <p class="intro">Кабель питает подвижную часть станка и сгибается при каждом её движении. На схеме показан один и тот же кабель: слева он трётся об угол, справа гибкая цепь направляет его по плавной дуге.</p>
+  <div class="lesson-fragment"><div class="lesson lesson--ect1 lk"><div class="lk-figure">
+    <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Слева кабель в лотке перегибается через угол станины, справа тот же кабель лежит внутри энергоцепи и гнётся по дуге">
+      <rect width="640" height="230" rx="12" fill="#EDF6FF"/>
+      <line x1="320" y1="20" x2="320" y2="210" stroke="#C3CCDF" stroke-width="2"/>
+      <text x="160" y="40" text-anchor="middle" font-size="19" font-weight="700" fill="#284466" font-family="Manrope, sans-serif">В ЛОТКЕ</text>
+      <text x="480" y="40" text-anchor="middle" font-size="19" font-weight="700" fill="#284466" font-family="Manrope, sans-serif">В ЦЕПИ</text>
+
+      <rect x="40" y="176" width="240" height="12" rx="3" fill="#C3CCDF"/>
+      <rect x="60" y="66" width="44" height="44" rx="6" fill="#7c8ba3"/>
+      <rect x="176" y="130" width="10" height="46" rx="2" fill="#7c8ba3"/>
+      <path d="M109.5 88 L176 88 L181 132 L181 176 L100 176" stroke="#FF632F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="miter"/>
+      <g class="lk-hot" data-title="Перегиб в одной точке" data-text="Кабель каждый раз гнётся здесь, об угол станины, и туже, чем ему можно. Оболочка стирается, жилы ломаются от усталости. Это и есть «перетёрся» — не брак кабеля, а способ прокладки.">
+        <circle class="lk-dot" cx="150" cy="126" r="13"/><text x="150" y="131" text-anchor="middle">1</text>
+      </g>
+
+      <rect x="360" y="176" width="240" height="12" rx="3" fill="#C3CCDF"/>
+      <rect x="380" y="66" width="44" height="44" rx="6" fill="#7c8ba3"/>
+      <path d="M438 88 L548 88 A38 38 0 0 1 548 164 L440 164" stroke="#284466" stroke-width="22" fill="none" stroke-linecap="round"/>
+      <path d="M438 88 L548 88 A38 38 0 0 1 548 164 L440 164" stroke="#EDF6FF" stroke-width="22" fill="none" stroke-dasharray="3 27"/>
+      <path d="M429 88 L548 88 A38 38 0 0 1 548 164 L440 164" stroke="#FF632F" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g class="lk-hot" data-title="Дуга одного радиуса" data-text="Цепь не даёт кабелю согнуться круче, чем ему можно, и держит его подальше от углов. Кабель гнётся всегда одинаково, в любом месте трассы, миллионы раз — на это он и рассчитан.">
+        <circle class="lk-dot" cx="545" cy="126" r="13"/><text x="545" y="131" text-anchor="middle">2</text>
+      </g>
+    </svg>
+    <p class="lk-hint">Нажми на точки — почему слева рвётся, а справа нет</p>
+    <div class="lk-figure-out">Один и тот же кабель, одна и та же машина. Разница только в том, как он гнётся.</div>
+  </div></div></div>
+</section>
+<section id="spin">
+  <h2>Когда спрашивать, а когда предлагать?</h2>
+  <p class="course">Курс «Выявление потребностей: техника СПИН» · Урок 1 «Что такое СПИН и зачем он нужен»</p>
+  <p class="intro">Один клиент повторяет прежний заказ. Другой говорит: «Что-то барахлит». Вместо нескольких абзацев о том, как вести каждый разговор, в уроке — две ветки. Нажмите «Задача ясна» или «Задача не ясна»: откроется пояснение именно для этой ситуации. По стрелкам видно, в какой момент уже можно предлагать решение.</p>
+  <div class="lesson-fragment"><div class="lesson lesson--spin lk"><div class="lk-figure">
+    <svg viewBox="0 0 456 459" style="width:100%;max-width:456px;margin:0 auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема: когда спрашивать. Если задача ясна, предлагаешь сразу. Если не ясна, сначала вопросами показываешь клиенту проблему, потом предлагаешь">
+      <defs><linearGradient id="spin-merge"><stop offset="50%" stop-color="#2F57E1"/><stop offset="50%" stop-color="#FF632F"/></linearGradient></defs><rect x="0" y="0" width="456" height="459" fill="#EDF6FF" rx="10"/>
+      <rect class="lk-box" x="128" y="14" width="200" height="40" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="228" y="40" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Когда спрашивать</text>
+      <path d="M228 55 V70 H116 V78" fill="none" stroke="#2F57E1" stroke-width="2"/>
+      <path d="M228 70 H340 V78" fill="none" stroke="#FF632F" stroke-width="2"/>
+      <path d="M110 78 h12 l-6 10 z" fill="#2F57E1"/>
+      <path d="M334 78 h12 l-6 10 z" fill="#FF632F"/>
+      <g class="lk-hot" data-title="Задача ясна" data-text="&lt;p&gt;Если клиент повторно заказывает позицию или ясно говорит, что ему нужно, отвечай сразу: лишние вопросы только раздражают.&lt;/p&gt;"><rect class="lk-box" x="16" y="91" width="200" height="44" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="116" y="119" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Задача ясна</text></g>
+      <g class="lk-hot" data-title="Задача не ясна" data-text="&lt;p&gt;Другое дело, когда клиент не определился: «что-то барахлит», «посмотрите, что у вас есть», «дайте весь прайс» и т.п.&lt;/p&gt;&lt;p&gt;Тут задача не ясна тебе, а часто и самому клиенту.&lt;/p&gt;"><rect class="lk-box" x="240" y="91" width="200" height="44" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="340" y="119" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Задача не ясна</text></g>
+      <path d="M340 136 V146" fill="none" stroke="#FF632F" stroke-width="2"/><path d="M334 146 h12 l-6 10 z" fill="#FF632F"/>
+      <g class="lk-hot" data-title="Понять, что нужно клиенту, и показать ему проблему" data-text="&lt;p&gt;Сначала выясни, в чём настоящая проблема клиента, затем подведи его к осознанию проблемы.&lt;/p&gt;"><rect class="lk-box" x="240" y="159" width="200" height="72" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="340" y="181" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Понять, что нужно</text><text style="font-size:16px;fill:#284466" x="340" y="201" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">клиенту, и показать</text><text style="font-size:16px;fill:#284466" x="340" y="221" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">ему проблему</text></g>
+      <path d="M340 232 V242" fill="none" stroke="#FF632F" stroke-width="2"/><path d="M334 242 h12 l-6 10 z" fill="#FF632F"/>
+      <rect class="lk-box" x="240" y="255" width="200" height="52" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="340" y="277" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Клиент видит проблему</text><text style="font-size:16px;fill:#284466" x="340" y="297" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">и готов действовать</text>
+      <path d="M116 136 V353 H135" fill="none" stroke="#2F57E1" stroke-width="2"/>
+      <path d="M135 347 v12 l10 -6 z" fill="#2F57E1"/>
+      <path d="M340 308 V353 H321" fill="none" stroke="#FF632F" stroke-width="2"/>
+      <path d="M321 347 v12 l-10 -6 z" fill="#FF632F"/>
+      <g class="lk-hot" data-title="Предлагаешь" data-text="&lt;p&gt;Когда задача понятна, предлагай. К этому шагу приходят обе ветки: клиент ясно назвал задачу сам или увидел её в разговоре с тобой.&lt;/p&gt;"><rect class="lk-box" x="148" y="331" width="160" height="44" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="228" y="359" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Предлагаешь</text></g>
+      <path d="M228 376 V386" fill="none" stroke="#9aa6bb" stroke-width="2"/><path d="M222 386 h12 l-6 10 z" fill="#9aa6bb"/>
+      <rect class="lk-box" x="148" y="399" width="160" height="44" rx="9" fill="#fff" stroke="#C3CCDF" stroke-width="2"/><text style="font-size:16px;fill:#284466" x="228" y="427" text-anchor="middle" font-weight="700" font-family="Manrope, sans-serif">Оформляешь заказ</text>
+    </svg>
+    <div class="lk-figure-out">Нажми на шаг, чтобы прочитать подробнее.</div>
+  </div></div></div>
+</section>
+<section id="characters">
+  <h2>Персонажи учебных курсов</h2>
+  <p>Персонажи нужны, чтобы разбирать решения в контексте разговора. Клиент задаёт вопрос, стажёр берётся ответить, наставник разбирает его ответ, а инженер объясняет, как устроена деталь. Так участник курса может заметить ошибку на чужом примере и решить, что сказал бы клиенту сам. От урока к уроку роли остаются знакомыми, а задачи усложняются.</p>
+  <div class="people"><div class="char-card">
+<div class="char-avatar">
+<svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" fill="#EDF6FF" r="50"></circle>
+<path d="M12 100 C12 74 27 62 50 62 C73 62 88 74 88 100 Z" fill="#284466"></path>
+<path d="M42 62 L50 74 L58 62 L50 68 Z" fill="#FF632F"></path>
+<path d="M40 62 L38 78 L46 66 Z M60 62 L62 78 L54 66 Z" fill="#fff"></path>
+<circle cx="50" cy="32" fill="#212020" r="21"></circle>
+<circle cx="50" cy="39" fill="#F0C29B" r="19"></circle>
+<ellipse cx="29" cy="41" fill="#F0C29B" rx="4" ry="6"></ellipse>
+<ellipse cx="71" cy="41" fill="#F0C29B" rx="4" ry="6"></ellipse>
+<path d="M44 14 Q39 20 38 27" fill="none" stroke="#F0C29B" stroke-linecap="round" stroke-width="1.8"></path>
+<path d="M39 35 Q43 32 47 35 M53 35 Q57 32 61 35" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="1.8"></path>
+<circle cx="43" cy="41" fill="#212020" r="2.1"></circle>
+<circle cx="58" cy="41" fill="#212020" r="2.1"></circle>
+<path d="M44 48 Q50 51 56 48" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="char-name">Мирон</div>
+<div class="char-role">Наставник. РОП</div>
+<p class="char-desc">Руководитель отдела продаж с большим опытом. Спокойный, понимающий, терпеливый — разбирает ситуации по фактам. А если что-то пошло не так, подметит это одной фразой так, что запомнишь надолго.</p>
+</div><div class="char-card">
+<div class="char-avatar">
+<svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" fill="#EDF6FF" r="50"></circle>
+<path d="M12 100 C12 74 27 62 50 62 C73 62 88 74 88 100 Z" fill="#2F57E1"></path>
+<circle cx="50" cy="32" fill="#212020" r="20"></circle>
+<circle cx="37" cy="21" fill="#212020" r="9"></circle>
+<circle cx="63" cy="21" fill="#212020" r="9"></circle>
+<circle cx="50" cy="15" fill="#212020" r="8"></circle>
+<circle cx="28" cy="29" fill="#212020" r="7"></circle>
+<circle cx="72" cy="29" fill="#212020" r="7"></circle>
+<circle cx="50" cy="39" fill="#F0C29B" r="19"></circle>
+<ellipse cx="29" cy="41" fill="#F0C29B" rx="4" ry="6"></ellipse>
+<ellipse cx="71" cy="41" fill="#F0C29B" rx="4" ry="6"></ellipse>
+<path d="M40 35 Q43 32 46 35 M54 35 Q57 32 60 35" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="1.6"></path>
+<circle cx="43" cy="41" fill="#212020" r="2.3"></circle>
+<circle cx="59" cy="41" fill="#212020" r="2.3"></circle>
+<path d="M41 48 Q50 56 61 47" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div class="char-name">Елисей</div>
+<div class="char-role">Стажёр</div>
+<p class="char-desc">Молодой менеджер, только начинает путь в продажах. Старается изо всех сил, немного суетится, торопится с выводами — но именно поэтому на его ошибках учиться проще всего: они настоящие.</p>
+</div><div class="char-card">
+<div class="char-avatar">
+<svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" fill="#EDF6FF" r="50"></circle>
+<path d="M12 100 C12 74 27 62 50 62 C73 62 88 74 88 100 Z" fill="#FF632F"></path>
+<circle cx="50" cy="32" fill="#212020" r="20"></circle>
+<rect fill="#212020" height="34" rx="6.5" width="13" x="26" y="25"></rect>
+<rect fill="#212020" height="34" rx="6.5" width="13" x="61" y="25"></rect>
+<circle cx="50" cy="39" fill="#F0C29B" r="19"></circle>
+<circle cx="30" cy="44" fill="#FF632F" r="2.3"></circle>
+<circle cx="70" cy="44" fill="#FF632F" r="2.3"></circle>
+<path d="M40 32 Q43 29 46 32 M54 32 Q57 29 60 32" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="1.6"></path>
+<circle cx="43" cy="40" fill="#212020" r="2.1"></circle>
+<circle cx="58" cy="40" fill="#212020" r="2.1"></circle>
+<path d="M41 47 Q50 53 59 46" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div class="char-name">Серафима</div>
+<div class="char-role">Опытный менеджер</div>
+<p class="char-desc">Гуру продаж с многолетним стажем. Спокойная, точная, слегка занудная в хорошем смысле — любит, когда всё по делу и без воды. Знает, как правильно, и не стесняется сказать об этом прямо, даже если её не спрашивали.</p>
+</div><div class="char-card">
+<div class="char-avatar">
+<svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" fill="#EDF6FF" r="50"></circle>
+<path d="M12 100 C12 74 27 62 50 62 C73 62 88 74 88 100 Z" fill="#8A93A6"></path>
+<circle cx="50" cy="32" fill="#212020" r="20"></circle>
+<circle cx="50" cy="39" fill="#F0C29B" r="19"></circle>
+<ellipse cx="29" cy="41" fill="#F0C29B" rx="4" ry="6"></ellipse>
+<ellipse cx="71" cy="41" fill="#F0C29B" rx="4" ry="6"></ellipse>
+<path d="M32 24 Q40 31 50 25 Q60 31 68 24 L68 18 Q50 14 32 18 Z" fill="#212020"></path>
+<circle cx="43" cy="40" fill="none" r="6.5" stroke="#212020" stroke-width="1.5"></circle>
+<circle cx="58" cy="40" fill="none" r="6.5" stroke="#212020" stroke-width="1.5"></circle>
+<path d="M49.5 40 L51.5 40" stroke="#212020" stroke-width="1.5"></path>
+<circle cx="43" cy="40" fill="#212020" r="1.9"></circle>
+<circle cx="58" cy="40" fill="#212020" r="1.9"></circle>
+<path d="M44 51 Q51 56 58 50" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div class="char-name">Кулибин</div>
+<div class="char-role">Инженер-конструктор</div>
+<p class="char-desc">Инженер, конструктор промышленных комплектующих с нестандартным подходом к проблемам. Творческая личность, балагур и юморист, гениален в объяснении технических деталей новичкам.</p>
+</div><div class="char-card">
+<div class="char-avatar">
+<svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" fill="#EDF6FF" r="50"></circle>
+<path d="M12 100 C12 74 27 62 50 62 C73 62 88 74 88 100 Z" fill="#2F57E1"></path>
+<path d="M40 62 L42 76 L50 68 L58 76 L60 62 Z" fill="#FF632F"></path>
+<circle cx="50" cy="32" fill="#C7CCD6" r="21"></circle>
+<circle cx="50" cy="39" fill="#DFA679" r="19"></circle>
+<ellipse cx="29" cy="41" fill="#DFA679" rx="4" ry="6"></ellipse>
+<ellipse cx="71" cy="41" fill="#DFA679" rx="4" ry="6"></ellipse>
+<path d="M39 35 Q43 32 47 35 M53 35 Q57 32 61 35" fill="none" stroke="#C7CCD6" stroke-linecap="round" stroke-width="2.2"></path>
+<circle cx="43" cy="41" fill="#212020" r="2.1"></circle>
+<circle cx="58" cy="41" fill="#212020" r="2.1"></circle>
+<path d="M42 48 Q50 52 58 48" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div class="char-name">Фома Кузьмич</div>
+<div class="char-role">Клиент, механик</div>
+<p class="char-desc">Механик с промышленного объекта, для которого мелочей не бывает. Дотошный, ценит точность в характеристиках и сроках. Присматривается к новому человеку — но с тем, кто говорит по делу, разговор строится совсем иначе.</p>
+</div><div class="char-card">
+<div class="char-avatar">
+<svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" fill="#EDF6FF" r="50"></circle>
+<path d="M12 100 C12 74 27 62 50 62 C73 62 88 74 88 100 Z" fill="#212020"></path>
+<path d="M42 62 L50 68 L42 74 Z M58 62 L50 68 L58 74 Z" fill="#FF632F"></path>
+<circle cx="50" cy="68" fill="#FF632F" r="2.2"></circle>
+<circle cx="50" cy="32" fill="#C7CCD6" r="20"></circle>
+<circle cx="37" cy="21" fill="#C7CCD6" r="9"></circle>
+<circle cx="63" cy="21" fill="#C7CCD6" r="9"></circle>
+<circle cx="50" cy="15" fill="#C7CCD6" r="8"></circle>
+<circle cx="28" cy="29" fill="#C7CCD6" r="7"></circle>
+<circle cx="72" cy="29" fill="#C7CCD6" r="7"></circle>
+<circle cx="50" cy="39" fill="#DFA679" r="19"></circle>
+<ellipse cx="29" cy="41" fill="#DFA679" rx="4" ry="6"></ellipse>
+<ellipse cx="71" cy="41" fill="#DFA679" rx="4" ry="6"></ellipse>
+<rect fill="none" height="9" rx="2" stroke="#212020" stroke-width="1.6" width="12" x="37" y="35"></rect>
+<rect fill="none" height="9" rx="2" stroke="#212020" stroke-width="1.6" width="12" x="51" y="35"></rect>
+<path d="M49 39 L51 39" stroke="#212020" stroke-width="1.6"></path>
+<circle cx="43" cy="39.5" fill="#212020" r="1.9"></circle>
+<circle cx="57" cy="39.5" fill="#212020" r="1.9"></circle>
+<path d="M42 50 Q50 55 58 49" fill="none" stroke="#212020" stroke-linecap="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div class="char-name">Вексель</div>
+<div class="char-role">Профессор</div>
+<p class="char-desc">Профессор педагогического университета. Студенты восхищаются его суперсилой говорить просто и с юмором о сложных терминах и обожают слушать байки из жизни профессора.</p>
+</div></div>
+</section>
+</main>
+<script>(()=>{  function initFigures() {
+    [].forEach.call(document.querySelectorAll('.lk-figure'), function (fig) {
+      var out = fig.querySelector('.lk-figure-out');
+      if (!out) return;
+      var hots = [].slice.call(fig.querySelectorAll('.lk-hot'));
+      var placeholder = out.innerHTML;
+
+
+
+
+
+
+
+
+
+      var pic = fig.querySelector(':scope > svg[viewBox]');
+      var vb = pic ? (pic.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number) : [];
+
+
+
+      var wide = vb.length === 4 && vb[2] > 520;
+      if (hots.length && !fig.classList.contains('lk-figure--side') && !fig.classList.contains('lk-figure--below') && !wide) {
+        fig.classList.add('lk-figure--side');
+      }
+
+
+
+      if (vb.length === 4 && vb[2] > 0) {
+        pic.style.maxWidth = '100%';
+        pic.style.width = vb[2] + 'px';
+        if (vb[2] <= 520) fig.classList.add('lk-figure--narrow');
+      }
+
+
+
+      function paint(hot, on) {
+        var dot = hot.querySelector('circle.lk-dot');
+        if (dot) {
+          if (!dot.dataset.r0) dot.dataset.r0 = dot.getAttribute('r') || '13';
+          dot.setAttribute('r', on ? (parseFloat(dot.dataset.r0) + 3) : dot.dataset.r0);
+          dot.style.fill = on ? '#FF632F' : '';
+          dot.style.stroke = on ? '#212020' : '';
+          dot.style.strokeWidth = on ? '2.5' : '';
+          var num = hot.querySelector('text');
+          if (num) num.style.fill = on ? '#fff' : '';
+          return;
+        }
+
+        var box = hot.querySelector('.lk-box');
+        if (box && box.tagName.toLowerCase() === 'rect') {
+          box.style.stroke = on ? '#FF632F' : '';
+          box.style.strokeWidth = on ? '3' : '';
+          return;
+        }
+
+
+
+        var shape = box || hot.querySelector('path, polygon, ellipse, circle, rect');
+        if (!shape) return;
+        if (!hot._lkOutline) {
+          var svg = hot.ownerSVGElement;
+          if (!svg) return;
+          var ol = shape.cloneNode(false);
+          ol.removeAttribute('class');
+          ol.removeAttribute('style');
+          ol.setAttribute('fill', 'none');
+          ol.setAttribute('stroke', 'none');
+          ol.setAttribute('stroke-linejoin', 'round');
+          ol.setAttribute('pointer-events', 'none');
+
+          try {
+            var cs = shape.getScreenCTM(), cv = svg.getScreenCTM();
+            if (cs && cv) {
+              var m = cv.inverse().multiply(cs);
+              ol.setAttribute('transform', 'matrix(' + [m.a, m.b, m.c, m.d, m.e, m.f].join(' ') + ')');
+            }
+          } catch (e) { /* без переноса сдвига: контур встанет по координатам фигуры */ }
+          svg.appendChild(ol);
+          hot._lkOutline = ol;
+        }
+        hot._lkOutline.setAttribute('stroke', on ? '#FF632F' : 'none');
+        hot._lkOutline.setAttribute('stroke-width', on ? '3' : '0');
+      }
+
+      hots.forEach(function (hot) {
+        hot.addEventListener('click', function () {
+          var wasActive = hot.classList.contains('active');
+          hots.forEach(function (h) { h.classList.remove('active'); paint(h, false); });
+          if (wasActive) { out.innerHTML = placeholder; return; }
+          hot.classList.add('active');
+          paint(hot, true);
+          out.innerHTML = '<b>' + hot.dataset.title + '</b>' + hot.dataset.text;
+
+
+
+          if (out.getBoundingClientRect().top > fig.getBoundingClientRect().top + 40) {
+            try { out.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { out.scrollIntoView(false); }
+          }
+        });
+      });
+    });
+  }
+  function initFigureScroll() {
+
+
+    if (window.innerWidth >= 720) return;
+    [].forEach.call(document.querySelectorAll('.lk-figure > svg[viewBox]'), function (svg) {
+      var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+      var w = vb[2];
+
+      var side = svg.parentNode.classList.contains('lk-figure--side');
+      if (!(w > 500 || (side && w > 360))) return;
+      svg.style.minWidth = Math.min(Math.round(w * (side ? 1 : 0.75)), 640) + 'px';
+
+      var box = document.createElement('div');
+      box.className = 'lk-figure-scroll';
+      svg.parentNode.insertBefore(box, svg);
+      box.appendChild(svg);
+    });
+  }
+  function initScrollHints() {
+    [].forEach.call(document.querySelectorAll('.lk-figure-scroll, .lk-scroll'), function (box) {
+      if (box.scrollWidth <= box.clientWidth + 8) return;
+      if (box.nextElementSibling && box.nextElementSibling.classList.contains('lk-scroll-hint')) return;
+      var hint = document.createElement('p');
+      hint.className = 'lk-scroll-hint';
+      hint.textContent = 'Листай в сторону →';
+      box.parentNode.insertBefore(hint, box.nextSibling);
+    });
+  }
+initFigures();initFigureScroll();initScrollHints();})()</script>
+</body>
+</html>
